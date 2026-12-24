@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Nexus 手机完整桌面桥接",
+    "description": "Nexus/天枢 iPhone App 的配套插件：提供完整桌面 DSH 前端入口、配对与多实例元数据，并接入原生 WebView 桥。",
+    "detail": "docs/DETAIL.md"
+  }
+}

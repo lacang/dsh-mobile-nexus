@@ -1,0 +1,10 @@
+# Home remote access read-only verification (2026-12-25 01:41 CST)
+origin=https://xuanbo-mbp.tail914eaa.ts.net
+GET /mobile-access/health -> 200 {"ok":true}
+
+GET /mobile-access/metadata -> 200 {"version":1,"pluginVersion":"0.9.18","minimumAndroidAppVersion":"0.2.2","discoveryProtocol":1}
+
+GET /mobile-access/discovery -> 200 {"deviceName":"MacBook-Pro","origin":"https://xuanbo-mbp.tail914eaa.ts.net","port":3444,"protocol":1,"instanceId":"7b6e00d2f9edc903397e316a0fb414c375eb4902c0bf49d3f7e83a905d292011"}
+
+GET /mobile-access/pair (no window) -> 404
+GET /?frontend=stock (unpaired) -> 401

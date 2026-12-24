@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Nexus mobile full-desktop bridge",
+    "description": "Companion for the Nexus iPhone app: serves the full desktop DSH frontend, exposes pairing and multi-instance metadata, and binds the native WebView bridge.",
+    "detail": "docs/DETAIL.md"
+  }
+}

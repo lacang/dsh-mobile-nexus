@@ -1,0 +1,20 @@
+# dsh-mobile-nexus isolated DSH 0.3.0-rc.4 verification (2026-12-25 01:41 CST)
+## unauthenticated
+/nexus-app -> 401
+/api/nexus-dsh/capabilities -> 401
+/api/nexus-dsh/instance -> 401
+auth-login=303
+## authenticated
+HTTP/1.1 302 Found
+Location: /?frontend=stock
+Cache-Control: no-store
+Referrer-Policy: no-referrer
+-- capabilities
+{"plugin": "dsh-mobile-nexus", "pluginVersion": "0.1.0", "fullUi": true, "uiMode": "stock", "entry": "/?frontend=stock", "entryAlias": "/nexus-app"}
+-- instance
+{"pluginVersion": "0.1.0", "instanceId": null, "mobilePlugin": {"installed": true, "version": "0.9.18"}, "remote": {"provider": null, "enabled": null, "publicOrigin": null}, "lan": {"configured": false, "enabled": null}, "ui": {"mode": "stock", "entry": "/?frontend=stock", "alias": "/nexus-app"}}
+## stock page
+status=200 bytes=51154
+<title>DSH Local Build</title>
+client-module-in-stock-page=1
+dsh-mobile-nexus/client.js&rev=cddee2833786

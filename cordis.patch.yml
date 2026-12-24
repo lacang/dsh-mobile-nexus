@@ -1,0 +1,4 @@
+# dsh-mobile-nexus bundle patch: inserts the Nexus companion Host plugin.
+- insert:
+    - id: dsh-mobile-nexus
+      name: 'dsh-mobile-nexus'
