@@ -131,7 +131,7 @@ App 在手动添加 Origin 时先请求 `/mobile-access/discovery` 与 `/mobile-
 | 实例 | 公网入口 | 状态 |
 | --- | --- | --- |
 | 家里 Mac（本机） | `https://xuanbo-mbp.tail914eaa.ts.net`（Tailscale Funnel → 本机 127.0.0.1:3444 → dsh-mobile） | ✅ health/metadata/discovery 200；配对页在有配对窗口时可用；已有 4 台远程设备（含 iPhone Safari）保持不动 |
-| 云端服务器 | 只读定位：tailnet `vm-0-16-ubuntu.tail914eaa.ts.net`（120.53.91.20）的 `hermes-gateway` 容器内 `172.17.0.2:3080` 运行 `dsh web`；数据在 `/opt/hermes-agent/data/.dsh`（含 `web` profile）；宿主 nginx `/dsh/` → 3080（HTTP 401，HTTPS 443 证书对 IP 不受信）；`web` profile 未装 `dsh-mobile`；`:8082/nexus/` 是另一套服务 | 方案见 `docs/03-remote-access.md`（推荐 Tailscale Serve/Funnel 根入口 + 安装 `dsh-mobile`/本插件）；需维护窗口，本轮未改动云端，列入用户操作清单 |
+| 云端服务器 | 只读定位：tailnet `vm-0-16-ubuntu.tail914eaa.ts.net`（120.53.91.20）的 `hermes-gateway` 容器内 `172.17.0.2:3080` 运行 `dsh web`；数据在 `/opt/hermes-agent/data/.dsh`（含 `web` profile）；宿主 nginx `/dsh/` → 3080（HTTP 401，HTTPS 443 证书对 IP 不受信）；`web` profile 装的是另一款 `@dsh-mobile/mobile-remote 3.5.0`，未装 `saya-ch/dsh-mobile`（`/mobile-access/health` 404）；`:8082/nexus/` 是另一套服务 | 方案见 `docs/03-remote-access.md`（推荐 Tailscale Serve/Funnel 根入口 + 安装 `dsh-mobile`/本插件）；需维护窗口，本轮未改动云端，列入用户操作清单 |
 
 ---
 

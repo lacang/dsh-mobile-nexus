@@ -1,0 +1,23 @@
+# Cloud DSH read-only verification (2026-12-25 01:44 CST)
+host=VM-0-16-ubuntu
+--- container DSH process ---
+hermes 363509 9.0 4.7 19110652 760272 ? Sl Dec24 105:19 node /opt/data/.dsh_npm/bin/dsh web --host 172.17.0.2 --port 3080 --no-open
+--- nginx /dsh/ proxy ---
+408:        proxy_pass http://172.17.0.2:3080/;
+--- cloud DSH profiles (container /opt/data/.dsh) ---
+acp c152-feiyu-lab headless sdk sdk-minimal web 
+dsh-mobile in web profile package.json count=2
+--- internal DSH status ---
+http://172.17.0.2:3080/ -> 401
+--- host listeners ---
+(none on host)
+--- public probes ---
+http://120.53.91.20/dsh/ -> 401
+https://120.53.91.20:8082/nexus/ -> 200
+https://120.53.91.20:8082/nexus/mobile-access/health -> 404
+https://120.53.91.20/dsh/ -> 000 (TLS verification failed: unable to get local issuer certificate)
+--- follow-up (container shell, read-only) ---
+web profile dependencies include: @dsh-mobile/mobile-remote ^3.5.0, @xmanrui/dsh-im, dsh-ops, dsh-super-agent, dsh-thinking-levels, @nanmicoder/dsh-agent-teams, dsh-help-me-to-ask
+saya-ch/dsh-mobile present in web profile node_modules: NO (node_modules/dsh-mobile missing)
+container listening ports: 3080,3082,3095,3096,3198,7890,7891,8097,8105,8642,8643,8650,8652,9090,9119,57513
+/mobile-access/health on 3080,3082,3095,3096 inside container: 404,404,404,404

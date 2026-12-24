@@ -34,7 +34,7 @@ GET /?frontend=stock          -> 401（未配对请求被网关拦截）
 
 - 云端 DSH 运行在 Docker 容器 `hermes-gateway` 内，容器 IP `172.17.0.2`，进程为：
   `node /opt/data/.dsh_npm/bin/dsh web --host 172.17.0.2 --port 3080 --no-open`。
-- 容器内 `/opt/data/.dsh`（宿主 `/opt/hermes-agent/data/.dsh`）是 DSH 数据目录，`profiles/` 下有 `acp`、`c152-feiyu-lab`、`headless`、`sdk`、`sdk-minimal`、`web`；`web` profile 的 `package.json` 没有 `dsh-mobile`。
+- 容器内 `/opt/data/.dsh`（宿主 `/opt/hermes-agent/data/.dsh`）是 DSH 数据目录，`profiles/` 下有 `acp`、`c152-feiyu-lab`、`headless`、`sdk`、`sdk-minimal`、`web`。`web` profile 装的是**另一款**移动插件 `@dsh-mobile/mobile-remote 3.5.0`（以及 `@xmanrui/dsh-im` 等），**没有**安装 `saya-ch/dsh-mobile`（`node_modules/dsh-mobile` 不存在）。
 - 宿主 nginx `/etc/nginx/conf.d/deploy.conf` 第 406–415 行把 `http(s)://120.53.91.20/dsh/` 反代到 `http://172.17.0.2:3080/`；`ss` 未发现宿主监听 3080/3444/50924，3080 仅容器内可达。
 - 探测结果：
 
@@ -44,9 +44,10 @@ GET /?frontend=stock          -> 401（未配对请求被网关拦截）
 | `https://120.53.91.20/dsh/` | TLS 证书不受本机信任 | 443 是 C152 固定证书体系，不能给 App 用 |
 | `https://120.53.91.20:8082/nexus/` | `200`（JSON 服务） | 另一套 Nexus 服务（非 DSH Mobile）；`/nexus/mobile-access/*` 返回 404 `{"detail":"Not Found"}` |
 | `https://120.53.91.20:8082/` | `302 → :10443/nexus/` | 同样不是 DSH Mobile 网关 |
-| 云端 `172.17.0.2:3080/`（本机内） | `401` | DSH 正常鉴权 |
+| 云端 `172.17.0.2:3080/`（容器内） | `401` | DSH 正常鉴权 |
+| 云端 `172.17.0.2:3080/mobile-access/health`（容器内） | `404` | 没有 `saya-ch/dsh-mobile` 网关（3082/3095/3096 同样 404） |
 
-结论：云端目前**没有** `dsh-mobile` 的 `/mobile-access/*` 端点，也没有可被 iOS 信任的 HTTPS 根入口；不能直接把 `http://120.53.91.20/dsh/` 当 Nexus 实例使用。已有 `/dsh/` 与 `:8082/nexus/` 服务保持原样，不做改动。
+结论：云端目前**没有** `saya-ch/dsh-mobile` 的 `/mobile-access/*` 端点（只有另一款 `@dsh-mobile/mobile-remote`），也没有可被 iOS 信任的 HTTPS 根入口；不能直接把 `http://120.53.91.20/dsh/` 当 Nexus 实例使用。已有 `/dsh/`、`:8082/nexus/` 与 `mobile-remote` 服务保持原样，不做改动。
 
 ## 3. 云端接入方案（待用户维护窗口执行）
 
@@ -54,8 +55,8 @@ GET /?frontend=stock          -> 401（未配对请求被网关拦截）
 
 ### 方案 A（推荐）：Tailscale Serve/Funnel + 独立端口
 
-1. 在云端 DSH 的 `web` profile 安装 `dsh-mobile`（≥0.9.18）与 `dsh-mobile-nexus`（本仓库插件），重启该 DSH 进程（先确认其拉起方式；维护窗口内进行）。
-2. 为 `dsh-mobile` 配置远程通道（`origin` 或 `tailscale`），监听一个独立本地端口（例如 3444），**不要**复用 C152 443/80 证书与现有 nginx server 块。
+1. 在云端 DSH 的 `web` profile 安装 `dsh-mobile`（≥0.9.18）与 `dsh-mobile-nexus`（本仓库插件），重启该 DSH 进程（先确认其拉起方式；维护窗口内进行）。安装前先评估与现有 `@dsh-mobile/mobile-remote` 的共存/端口占用（两者都服务手机端；必要时在维护窗口只保留一个移动入口，不要影响已依赖 `mobile-remote` 的客户端）。
+2. 为 `dsh-mobile` 配置远程通道（`origin` 或 `tailscale`），监听一个独立本地端口（例如 3444，避开现有 3080/3082/3095/3096/9119），**不要**复用 C152 443/80 证书与现有 nginx server 块。
 3. 用 Tailscale Serve（或 Funnel）把 `https://vm-0-16-ubuntu.tail914eaa.ts.net` 暴露到该端口；证书由 Tailscale 自动签发、iOS 信任，无需自签或 IP 证书。tailnet 内设备可访问；若需公网再加 Funnel。
 4. 在 Nexus App 中新增实例 `https://vm-0-16-ubuntu.tail914eaa.ts.net`，走正常配对窗口/配对码流程。
 5. 验收：`/mobile-access/health|metadata|discovery` 200；未配对 `/?frontend=stock` 401；配对后加载完整桌面页且含 `dsh-mobile-nexus/client.js`；`/api/nexus-dsh/capabilities` 200；现有 `http://120.53.91.20/dsh/` 与 `:8082/nexus/` 行为不变。

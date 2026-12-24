@@ -45,7 +45,7 @@
 
 ## 5. 云端（只读）
 
-- 已定位：`hermes-gateway` 容器内 `dsh web --host 172.17.0.2 --port 3080`；宿主 nginx `/dsh/` 反代到该地址；`web` profile 未装 `dsh-mobile`；443 证书对 IP 不受信；`:8082/nexus/` 为其它服务。详见 `docs/03-remote-access.md`。
+- 已定位：`hermes-gateway` 容器内 `dsh web --host 172.17.0.2 --port 3080`；宿主 nginx `/dsh/` 反代到该地址（HTTP 401）；`web` profile 安装的是另一款 `@dsh-mobile/mobile-remote 3.5.0`，**未安装** `saya-ch/dsh-mobile`，容器内 3080/3082/3095/3096 的 `/mobile-access/health` 均 404；443 证书对 IP 不受信；`:8082/nexus/` 为其它服务。详见 `docs/03-remote-access.md` 与 `evidence/2026-12-25-cloud-readonly.txt`。
 
 ## 6. 尚未验证（不得算作已完成）
 
