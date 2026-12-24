@@ -1,0 +1,40 @@
+# Push-script simulation (2026-12-25 07:32 CST)
+
+Method: cloned dsh-mobile-app/dsh and dsh-mobile-app/ios into /tmp, mapped
+https://github.com/testowner/<repo>.git to local bare repositories with git
+url.insteadOf, and replaced gh with a stub that only logs read/write calls.
+No GitHub or network writes were performed; the real worktrees were not touched.
+
+A-line release/push-to-github.sh (gh stub at ../tools/gh/bin/gh, no gh on PATH):
+- A1 fresh repo, no args: auto target testowner/dsh-mobile-nexus; stub repo create
+  (public); push HEAD:main; tag v0.1.0 created and pushed; stub release create;
+  bare main == bare tag == local HEAD (dab6ddb); rc=0.
+- A2 rerun same commit: repo/release exist -> no create; no tag move; stub
+  release upload --clobber; rc=0.
+- A3 new local commit (b723d82) with remote tag v0.1.0 still at dab6ddb:
+  branch pushed fast-forward, then exit 7 "refusing to overwrite an existing
+  tag"; remote tag remained dab6ddb; no release upload; rc=7.
+- A4 delete remote tag, rerun: local tag re-pointed to HEAD (b723d82) and
+  pushed normally (no force); stub release upload; rc=0.
+- A5 no auth (stub auth status rc=1): exit 4 with login instructions; no repo or
+  release write calls; auth message printed without any token; rc=4.
+- A6 --dry-run with no auth: exit 0; printed plan only; no write calls; rc=0.
+
+B-line ios/scripts/publish-github.sh (same stub; dist IPA + sha from repo):
+- B0 local tag v0.4.0-dsh pointed at older commit 6be9fc5 while HEAD advanced.
+- B1 fresh repo, no args: auto target testowner/nexus-dsh; stub repo create
+  (private); push HEAD:main; remote tag absent -> local tag re-pointed to HEAD
+  and pushed; stub release create; bare main == bare tag == HEAD; rc=0.
+- B2 rerun same commit: repo+release exist -> no create; stub release upload;
+  rc=0.
+- B3 new commit (c033d57) with remote tag still at 3a7c807: exit 1 "refusing to
+  overwrite it"; remote tag remained 3a7c807; rc=1.
+- B4 delete remote tag, rerun: tag re-pointed to HEAD (c033d57) and pushed;
+  rc=0.
+- B5 no auth: exit 1 with login message, no write calls.
+
+Notes:
+- Neither script contains git push --force. Existing non-fast-forward branches
+  fail the normal git push and stop the script.
+- Both scripts read GH_TOKEN via gh itself; no token is read, echoed, or stored
+  by the scripts.

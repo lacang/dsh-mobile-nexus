@@ -4,10 +4,23 @@
 
 ## 待用户操作（按优先级）
 
-1. **GitHub 交付授权（阻塞 07:00 前 GitHub 发布）**
-   - 当前本机没有 `gh`、没有 GitHub HTTPS 凭据，现有 SSH 密钥对 `github.com` 均未授权（`Permission denied (publickey)`）。
-   - 需要用户在本机执行 `gh auth login`（或提供可推送的 GitHub 账号/SSH key，或创建空仓库并给出 owner/repo）。
-   - 完成后执行 `dsh-mobile-app/release/push-to-github.sh <owner>`，推送本地仓库并上传 Release 资产。
+1. **GitHub 交付授权（唯一剩余外部阻塞）**
+   - 当前状态（2026-12-25 07:25）：工作区内置 `dsh-mobile-app/tools/gh/bin/gh` v2.108.0 已就绪，但 **gh 未登录**、`GITHUB_TOKEN`/`GH_TOKEN` 未设置、无 HTTPS/SSH 凭据；尚未创建插件或 App 仓库。
+   - 只需用户完成**一次**认证（二选一）：
+     ```bash
+     cd /Users/xuanbo/Documents/deepseek-harness/default-workspace/dsh-mobile-app
+     # 方式 A（推荐）：浏览器/设备码登录一次
+     tools/gh/bin/gh auth login --hostname github.com --git-protocol https --web
+     # 方式 B：用已有 token（只在本机终端设置；不要粘贴到聊天/写入仓库或脚本）
+     read -rsp 'GH_TOKEN: ' GH_TOKEN && export GH_TOKEN
+     ```
+   - 登录后两条一键推送命令（默认 owner = `gh api user --jq .login`，仓库名分别为 `dsh-mobile-nexus` 与 `nexus-dsh`）：
+     ```bash
+     ./release/push-to-github.sh                 # A 线插件 → <owner>/dsh-mobile-nexus（默认 public）
+     cd ios && ./scripts/publish-github.sh       # B 线 App → <owner>/nexus-dsh（默认 private）
+     ```
+   - 如需指定已有仓库或其他名字：`./release/push-to-github.sh <owner>/<repo>`、`cd ios && ./scripts/publish-github.sh <owner>/<repo>`（例如 `SuperAllenYao/dsh-m`；仅当它就是投放目标或为空仓库时使用，脚本不会强推/强改已有 tag）。
+   - 认证完成后先 `tools/gh/bin/gh auth status` 自查；不需要在聊天中发送 token。详细说明见 `docs/02-github-delivery.md`。
 2. **家里 DSH 配对（真机验收 / App 联调）**
    - 在电脑端 DSH「移动访问」选择 `https://xuanbo-mbp.tail914eaa.ts.net` 通道，打开配对窗口并生成二维码（2 分钟有效）。
    - 用 Nexus App 扫码 → 点一次「配对」→ 进入 `/?frontend=stock`。

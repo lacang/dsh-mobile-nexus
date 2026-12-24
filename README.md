@@ -105,8 +105,13 @@ node --test test/*.test.mjs
 
 ## 仓库与发布
 
-- 目标 GitHub 仓库：`dsh-mobile-nexus`（本地 git 已提交；推送受 GitHub 认证阻塞，步骤见 `docs/02-github-delivery.md`）
-- Release 资产：`dsh-mobile-nexus-0.1.0.tgz`、`dsh-mobile-nexus-0.1.0.zip`、SHA256
+- 目标 GitHub 新仓库：`dsh-mobile-nexus`（默认 public；`REPO_VISIBILITY=private` 可建私有仓库）
+- 本地 git 已提交；一键推送脚本：`dsh-mobile-app/release/push-to-github.sh`（自动回退工作区 `dsh-mobile-app/tools/gh/bin/gh`）
+- 用户只需一次认证：`tools/gh/bin/gh auth login --hostname github.com --git-protocol https --web`，或在本机终端 `export GH_TOKEN=...`（不要发到聊天/提交到仓库）
+- 推送：`./release/push-to-github.sh`（自动 `<gh登录账号>/dsh-mobile-nexus`），或 `./release/push-to-github.sh <owner>/<repo>` 指定已有仓库；`--dry-run` 可查看计划
+- Release 资产：`dsh-mobile-nexus-0.1.0.tgz`、`dsh-mobile-nexus-0.1.0.zip`、`dsh-mobile-nexus-0.1.0.bundle`、`SHA256SUMS.txt`、`COMMIT.txt`
+- 脚本只 fast-forward 推送，不覆盖已存在且指向其它提交的 tag；详细步骤见 `docs/02-github-delivery.md`
+- 用户操作清单：`docs/90-user-actions.md`
 
 ## 许可
 
