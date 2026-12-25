@@ -1,0 +1,37 @@
+name: Publish Nexus App IPA release
+
+on:
+  push:
+    tags:
+      - 'app-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Verify IPA checksum
+        run: |
+          set -euo pipefail
+          test -f app/dist/Nexus-v0.4.0-dsh-unsigned.ipa
+          (cd app/dist && shasum -a 256 -c Nexus-v0.4.0-dsh-unsigned.ipa.sha256)
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          ipa="app/dist/Nexus-v0.4.0-dsh-unsigned.ipa"
+          sha="app/dist/Nexus-v0.4.0-dsh-unsigned.ipa.sha256"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$ipa" "$sha" --clobber
+          else
+            gh release create "$tag" "$ipa" "$sha" \
+              --title "Nexus（天枢）v0.4.0 · 完整 DSH 桌面版内嵌" \
+              --notes-file app/RELEASE_NOTES.md
+          fi
+          gh release view "$tag" --json url,isDraft,isPrerelease,assets --jq '{url:.url,isDraft:.isDraft,isPrerelease:.isPrerelease,assets:[.assets[].name]}'

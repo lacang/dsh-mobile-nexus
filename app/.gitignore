@@ -1,0 +1,17 @@
+.DS_Store
+.caches/
+.home/
+.build/
+.swiftbuild-self-test/
+build-target/
+build-app/
+.tmp/
+.tmp*/
+build-derived/
+build.log
+build-run.log
+dist/Payload/
+Nexus-v0.4.0-dsh/NexusCore/.build/
+Nexus-v0.4.0-dsh/NexusCore/.swiftpm/
+*.xcuserstate
+xcuserdata/

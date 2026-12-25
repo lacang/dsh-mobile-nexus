@@ -1,0 +1,62 @@
+name: Nexus
+options:
+  bundleIdPrefix: com.tianshu
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+targets:
+  Nexus:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: NexusCore/Sources/NexusCore
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: 天枢
+        CFBundleShortVersionString: "0.4.0"
+        CFBundleVersion: "3"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSFaceIDUsageDescription: 使用 Face ID 或本机密码解锁天枢 Nexus 控制中心
+        NSCameraUsageDescription: 扫描 DSH 配对二维码，或在 DSH 页面中拍照/录制视频附件
+        NSMicrophoneUsageDescription: 在 DSH 页面中使用语音输入或录制语音附件
+        NSPhotoLibraryUsageDescription: 从相册选择照片或视频作为 DSH 附件
+        NSPhotoLibraryAddUsageDescription: 将 DSH 页面生成的图片保存到相册
+        NSLocalNetworkUsageDescription: 连接局域网或 Tailscale 内的 DSH 实例
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.tianshu.nexus
+            CFBundleURLSchemes:
+              - nexus
+        CFBundleIcons:
+          CFBundlePrimaryIcon:
+            CFBundleIconFiles:
+              - AppIcon60x60
+        CFBundleIconFiles:
+          - AppIcon60x60
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tianshu.nexus
+        MARKETING_VERSION: "0.4.0"
+        CURRENT_PROJECT_VERSION: "3"
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        GENERATE_INFOPLIST_FILE: NO
+schemes:
+  Nexus:
+    build:
+      targets:
+        Nexus: all
+    run:
+      config: Debug
+    archive:
+      config: Release
